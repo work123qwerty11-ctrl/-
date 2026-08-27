@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gaming}
+      POSTGRES_USER: ${POSTGRES_USER:-gaming}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gaming}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: .
+      dockerfile: src/backend/Dockerfile
+    env_file: .env
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+
+  bot:
+    build:
+      context: .
+      dockerfile: src/bot/Dockerfile
+    env_file: .env
+    depends_on:
+      - backend
+
+  frontend:
+    build:
+      context: .
+      dockerfile: src/frontend/Dockerfile
+    ports:
+      - "5173:5173"
+
+volumes:
+  pgdata:
